@@ -4578,8 +4578,13 @@ private slots:
         QTRY_VERIFY(sidebarRowNamed("Work") == nullptr);
         QVERIFY(sidebarRowNamed("keep") != nullptr);
         QCOMPARE(f.sidebar->property("pinnedAt").toInt(), 0);
-        QVERIFY(QSettings().value("sidebarHomeOpen").toString() == QStringLiteral("false")
-                || QSettings().value("sidebarHomeOpen").toBool() == false);
+        QVERIFY(!QSettings(home.filePath(".config/folio/folio.conf"), QSettings::IniFormat)
+                     .value("sidebarHomeOpen", true).toBool());
+
+        // Folded, one of Home's folders can be pinned, and shows as a pin.
+        QCOMPARE(f.places.pin(home.filePath("Documents")), QString());
+        QTRY_VERIFY(sidebarRowNamed("Documents") != nullptr);
+        QCOMPARE(f.sidebar->property("viewsAt").toInt(), 2);
 
         // Unfolding brings the folders back.
         QTRY_VERIFY((toggle = findChildProp(f.sidebar, "text", QStringLiteral("Unfold Home"))) != nullptr);
@@ -4589,6 +4594,8 @@ private slots:
         QTRY_VERIFY(sidebarRowNamed("Documents") != nullptr);
         QTRY_VERIFY(sidebarRowNamed("Work") != nullptr);
         QVERIFY(f.sidebar->property("pinnedAt").toInt() > 0);
+        // Open, Home lists Documents and Pinned doesn't repeat it.
+        QCOMPARE(f.sidebar->property("viewsAt").toInt() - f.sidebar->property("pinnedAt").toInt(), 1);
     }
 
     void helpOverlayListsHomeEndAndAltD()

@@ -2,7 +2,6 @@ import QtQuick
 import Folio 1.0
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtCore
 import "Format.js" as Format
 
 // Home's folders, pinned folders, views, drives and plugins' sections. The one holding the current folder stays lit while you
@@ -20,11 +19,9 @@ Rectangle {
     // back to the files, and Delete does what a row's ✕ does.
     property int cursor: 0
     // Home's folders fold away under their label, so the pinned ones are
-    // what shows. Open by default, and remembered between launches.
-    property bool homeOpen: true
-    Settings {
-        property alias sidebarHomeOpen: sidebar.homeOpen
-    }
+    // what shows, and any of them can be pinned too. Open by default; Places
+    // keeps the choice, so every window and the file chooser agree.
+    readonly property bool homeOpen: places.homeOpen
     readonly property var homeShown: homeOpen ? places.places : []
     // The pane the sidebar acts on, the one used last, its backend and its file work.
     property var pane
@@ -521,7 +518,7 @@ Rectangle {
                     text: sidebar.homeOpen ? qsTr("Fold Home") : qsTr("Unfold Home")
                     // Points toward the folders when folded, down when they show.
                     rotation: sidebar.homeOpen ? 90 : 0
-                    onClicked: sidebar.homeOpen = !sidebar.homeOpen
+                    onClicked: places.homeOpen = !places.homeOpen
                 }
             }
             Repeater {
